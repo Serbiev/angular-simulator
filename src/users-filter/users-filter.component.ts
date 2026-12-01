@@ -13,7 +13,7 @@ export class UsersFilterComponent {
 
   @Output() searchChange: EventEmitter<string> = new EventEmitter<string>();
 
-  searchControl = new FormControl('', { nonNullable: true });
+  searchControl: FormControl<string> = new FormControl('', { nonNullable: true });
 
   constructor() {
     this.searchControl.valueChanges.pipe(
@@ -21,7 +21,7 @@ export class UsersFilterComponent {
       debounceTime(200),
       distinctUntilChanged(),
       takeUntilDestroyed(),
-    ).subscribe((value: string) => this.searchChange.emit(value))
+    ).subscribe((value: string) => this.searchChange.emit(value));
   }
 
 }

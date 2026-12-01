@@ -28,7 +28,7 @@ export class UserCreateComponent {
 
   private fb: NonNullableFormBuilder = inject(NonNullableFormBuilder);
 
-  @Output() createUser = new EventEmitter<IUser>();
+  @Output() createUser: EventEmitter<IUser> = new EventEmitter<IUser>();
 
   userForm: FormGroup<UserFormControls> = this.fb.group<UserFormControls>({
     name: this.fb.control('', [

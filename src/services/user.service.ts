@@ -46,7 +46,7 @@ export class UserService {
       const storedUsers: IUser[] | null = this.storageService.getItem<IUser[] | null>(
         this.STORAGE_KEY,
       );
-      if(storedUsers !== null) {
+      if (storedUsers !== null) {
         return of(storedUsers);
       }
       this.loaderService.showLoader();
