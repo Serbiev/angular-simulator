@@ -17,9 +17,9 @@ export class UsersFilterComponent {
 
   constructor() {
     this.searchControl.valueChanges.pipe(
-      map((value: string) => value.trim().toLowerCase()),
       debounceTime(200),
       distinctUntilChanged(),
+      map((value: string) => value.trim().toLowerCase()),
       takeUntilDestroyed(),
     ).subscribe((value: string) => this.searchChange.emit(value));
   }
