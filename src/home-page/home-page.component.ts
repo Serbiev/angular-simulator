@@ -7,10 +7,15 @@ import { IBlogPost } from '../interfaces/IBlogPost';
 import { IDestination } from '../interfaces/IDestination';
 import { MessageService } from '../services/message.service';
 import { StorageService } from '../services/storage.service';
+import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
+import { IconDefinition } from '@fortawesome/free-solid-svg-icons';
+import { faChevronDown } from '@fortawesome/free-solid-svg-icons';
+import { faChevronRight } from '@fortawesome/free-solid-svg-icons';
+import { faCalendar } from '@fortawesome/free-solid-svg-icons';
 
 @Component({
   selector: 'app-home-page',
-  imports: [DecimalPipe, FormsModule],
+  imports: [DecimalPipe, FormsModule, FontAwesomeModule],
   templateUrl: './home-page.component.html',
   styleUrl: './home-page.component.scss',
 })
@@ -26,6 +31,10 @@ export class HomePageComponent {
   isLoading: boolean = false;
   blogPostId: number | null = null;
   serviceProgramId: number | null = null;
+
+  faChevronDown: IconDefinition = faChevronDown;
+  faChevronRight: IconDefinition = faChevronRight;
+  faCalendar: IconDefinition = faCalendar;
 
   images: string[] = ['balloons', 'camera', 'burj', 'coast', 'canyon', 'flatlay'];
 

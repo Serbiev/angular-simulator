@@ -26,6 +26,7 @@
                 <option value="yosemite">Йосемитский парк, США</option>
                 <option value="niagara-falls">Ниагарский водопад, США</option>
               </select>
+              <fa-icon class="search-form__icon" [icon]="faChevronDown" />
               <span class="search-form__hint">выберите из списка</span>
             </div>
 
@@ -39,6 +40,7 @@
                   class="search-form__input"
                   [class.search-form__input--empty]="!date"
                 />
+                <fa-icon class="search-form__icon" [icon]="faCalendar" />
                 @if (!date) {
                   <span class="search-form__placeholder">Дата похода</span>
                 }
@@ -60,6 +62,7 @@
                 <option value="3">3</option>
                 <option value="4">4</option>
               </select>
+              <fa-icon class="search-form__icon" [icon]="faChevronDown" />
               <span class="search-form__hint">выберите из списка</span>
             </div>
 
@@ -81,7 +84,7 @@
               id="live-input"
               [(ngModel)]="inputValue"
             >
-            <img class="live-input__arrow" src="/images/arrow-icon.svg" alt=""/>
+            <fa-icon class="live-input__arrow" [icon]="faChevronDown" />
           </div>
           <span class="live-output">{{ inputValue }}</span>
         </div>

@@ -114,8 +114,7 @@
 }
 
 %search-form-control {
-  background-repeat: no-repeat;
-  background-position: right 16px center;
+  padding-right: 48px;
   padding-left: 16px;
   width: 270px;
   height: 52px;
@@ -132,16 +131,29 @@
 
 .search-form__input {
   @extend %search-form-control;
-  background-size: 20px;
   appearance: none;
-  background-image: url('/images/calendar-icon.svg');
 }
 
 .search-form__select {
   @extend %search-form-control;
   appearance: none;
-  background-size: 15px;
-  background-image: url('/images/arrow-icon.svg');
+}
+
+.search-form__icon {
+  position: absolute;
+  top: 26px;
+  right: 16px;
+  transform: translateY(-50%);
+  line-height: 1;
+  pointer-events: none;
+}
+
+.search-form__field > .search-form__icon {
+  font-size: 15px;
+}
+
+.search-form__date > .search-form__icon {
+  font-size: 20px;
 }
 
 .search-form__submit {
