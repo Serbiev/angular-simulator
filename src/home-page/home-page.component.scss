@@ -255,6 +255,7 @@
   }
 
   .tour-intro__image-play {
+    font-size: 36px;
     position: absolute;
     top: 58%;
     left: 63%;
@@ -626,4 +627,16 @@
     margin: 0 auto;
     margin-top: 50px;
   }
+}
+
+.destination-card__star {
+  color: gold;
+}
+
+.tour-programs__service-icon {
+  flex-shrink: 0;
+  width: 48px;
+  font-size: 32px;
+  text-align: center;
+  color: var(--secondary-color);
 }

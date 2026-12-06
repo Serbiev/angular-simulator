@@ -98,7 +98,7 @@
       <div class="tour-intro__images">
         <img class="tour-intro__image-mountains" src="/images/tour-intro-mountains.png" alt="Горы в облаках">
         <img class="tour-intro__image-cabin" src="/images/tour-intro-cabin.png" alt="Домик в горах">
-        <img  class="tour-intro__image-play" src="/images/play-icon.svg" alt="Воспроизвести видео">
+        <fa-icon class="tour-intro__image-play" [icon]="faCirclePlay" />
       </div>
 
       <div class="tour-intro__text">
@@ -153,11 +153,7 @@
             (mouseenter)="setActiveProgram(program.id)"
             (mouseleave)="setActiveProgram(null)"
           >
-            <img
-              class="tour-programs__service-icon"
-              [src]="'/images/tour-programs-' + program.image + '.svg'"
-              [alt]="program.title"
-            >
+            <fa-icon class="tour-programs__service-icon" [icon]="program.icon" />
             <div class="tour-programs__service-text">
               <h3 class="tour-programs__service-title">{{ program.title }}</h3>
               <p class="tour-programs__service-description">{{ program.description }}</p>
@@ -198,16 +194,10 @@
             [alt]="destination.title"
           >
           <div class="destination-card__rating">
-            <img
-              class="destination-card__star"
-              src="/images/star-icon.svg"
-              alt="star"
-              width="24px"
-              height="24px"
-            >
+            <fa-icon class="destination-card__star" [icon]="faStar" />
             <span class="destination-card__number">{{ destination.rating | number: '1.1-1' }}</span>
           </div>
-  
+
           <div class="destination-card__info">
             <div>
               <h2 class="destination-card__title">{{ destination.title }}</h2>

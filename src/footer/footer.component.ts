@@ -1,14 +1,25 @@
 import { Component } from '@angular/core';
 import { IFooterLink } from '../interfaces/IFooterLink';
 import { ITravelLink } from '../interfaces/ITravelLink';
+import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
+import { IconDefinition } from '@fortawesome/free-solid-svg-icons';
+import { faChevronRight } from '@fortawesome/free-solid-svg-icons';
+import { faTelegram, faVk, faPinterest, faSkype } from '@fortawesome/free-brands-svg-icons';
+
 
 @Component({
   selector: 'app-footer',
-  imports: [],
+  imports: [FontAwesomeModule],
   templateUrl: './footer.component.html',
   styleUrl: './footer.component.scss',
 })
 export class FooterComponent {
+
+  faChevronRight: IconDefinition = faChevronRight;
+  faTelegram: IconDefinition = faTelegram;
+  faVk: IconDefinition = faVk;
+  faPinterest: IconDefinition = faPinterest;
+  faSkype: IconDefinition = faSkype;
 
   footerLinks: IFooterLink[] = [
     {

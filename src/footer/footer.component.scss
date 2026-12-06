@@ -164,6 +164,11 @@
       display: flex;
       justify-content: space-between;
     }
+
+    &-social-icon {
+      font-size: 32px;
+      color: #FFFFFF;
+    }
   }
 
   &__container {
@@ -216,8 +221,7 @@
 
   &__services-arrow,
   &__travel-arrow {
-    width: 6px;
-    height: 10px;
+    font-size: 12px;
     flex-shrink: 0;
   }
 
