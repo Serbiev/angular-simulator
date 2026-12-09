@@ -6,7 +6,7 @@ import { RouterOutlet } from '@angular/router';
 import { FooterComponent } from '../footer/footer.component';
 import { LoaderComponent } from '../loader/loader.component';
 import { LoaderService } from '../services/loader.service';
-
+import { ThemeService } from '../services/theme.service';
 
 @Component({
   selector: 'app-root',
@@ -14,4 +14,8 @@ import { LoaderService } from '../services/loader.service';
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
 })
-export class AppComponent {}
+export class AppComponent {
+
+  private themeService: ThemeService = inject(ThemeService);
+
+}

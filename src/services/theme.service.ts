@@ -34,10 +34,67 @@ export class ThemeService {
   private primeng: PrimeNG = inject(PrimeNG);
   private document: Document = inject(DOCUMENT);
   private themeStorage: StorageService = inject(StorageService);
-
   private themeStateSubject: BehaviorSubject<ThemeState> = new BehaviorSubject<ThemeState>(
-    this.defaultThemeState,
+    this.getStoredThemeState(),
   );
   themeState$: Observable<ThemeState> = this.themeStateSubject.asObservable();
+
+  constructor() {
+    this.themeState$.subscribe((state: ThemeState) => {
+      this.document.documentElement.setAttribute('data-theme', state.theme);
+      this.document.documentElement.setAttribute('data-color-mode', state.colorMode);
+      this.primeng.theme.set({
+        preset: this.themePresets[state.theme],
+        options: {
+          darkModeSelector: '[data-color-mode="dark"]'
+        }
+      });
+    });
+  }
+
+  private updateThemeState(newState: ThemeState): void {
+    this.themeStateSubject.next(newState);
+    this.themeStorage.setItem<ThemeState>(
+      THEME_STATE_STORAGE_KEY,
+      newState
+    );
+  }
+
+  setTheme(theme: Theme): void {
+    const currentState: ThemeState = this.themeStateSubject.getValue();
+    const newState: ThemeState = { ...currentState, theme: theme };
+    this.updateThemeState(newState);
+  }
+
+  setColorMode(colorMode: ColorMode): void {
+    const currentState: ThemeState = this.themeStateSubject.getValue();
+    const newState: ThemeState = { ...currentState, colorMode: colorMode };
+    this.updateThemeState(newState);
+  }
+
+  toggleColorMode(): void {
+    const currentState: ThemeState = this.themeStateSubject.getValue();
+    const nextColorMode: ColorMode =
+      currentState.colorMode === ColorMode.DARK ? ColorMode.LIGHT : ColorMode.DARK;
+    this.setColorMode(nextColorMode);
+  }
+
+  private getStoredThemeState(): ThemeState {
+    const storedState: ThemeState | null = this.themeStorage.getItem<ThemeState | null>(
+      THEME_STATE_STORAGE_KEY
+    );
+
+    if(!storedState) {
+      return this.defaultThemeState;
+    }
+
+    const isThemeValid: boolean = Object.values(Theme).includes(storedState.theme);
+    const isColorModeValid: boolean = Object.values(ColorMode).includes(storedState.colorMode);
+
+    if (!isThemeValid || !isColorModeValid) {
+      return this.defaultThemeState;
+    }
+    return storedState;
+  }
 
 }

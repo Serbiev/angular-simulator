@@ -16,6 +16,17 @@
       }
     </nav>
     <div class="header__actions">
+      @if (themeState$ | async; as themeState) {
+        <div class="header__theme-switch">
+          <label for="color-mode-switch">Тёмный режим</label>
+
+          <p-toggleswitch
+            inputId="color-mode-switch"
+            [ngModel]="themeState.colorMode === 'dark'"
+            (ngModelChange)="themeService.toggleColorMode()"
+          />
+        </div>
+      }
       <button id="header-consultation-btn" class="btn btn--header">
         Консультация
       </button>

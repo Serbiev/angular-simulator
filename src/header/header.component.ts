@@ -1,11 +1,21 @@
-import { DatePipe } from '@angular/common';
-import { Component, OnDestroy } from '@angular/core';
+import { AsyncPipe, DatePipe } from '@angular/common';
+import { Component, inject, OnDestroy } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { INavLink } from '../interfaces/INavLink';
+import { FormsModule } from '@angular/forms';
+import { ToggleSwitch } from 'primeng/toggleswitch';
+import { ThemeService } from '../services/theme.service';
 
 @Component({
   selector: 'app-header',
-  imports: [DatePipe, RouterLink, RouterLinkActive],
+  imports: [
+    DatePipe,
+    RouterLink,
+    RouterLinkActive,
+    FormsModule,
+    ToggleSwitch,
+    AsyncPipe,
+  ],
   templateUrl: './header.component.html',
   styleUrl: './header.component.scss',
 })
@@ -30,6 +40,9 @@ export class HeaderComponent implements OnDestroy {
       path: '/users',
     },
   ];
+
+  themeService = inject(ThemeService);
+  themeState$ = this.themeService.themeState$;
 
   constructor() {
     this.startTimer();
