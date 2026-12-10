@@ -10,6 +10,7 @@
   flex-direction: column;
   text-align: start;
   gap: 25px;
+  background-color: var(--card-bg);
   border-top: 4px solid var(--username-color);
   border-radius: 4px;
   box-shadow: 0 0 15px rgba(24, 18, 30, 0.12);
@@ -28,7 +29,7 @@
     font-weight: 800;
     font-size: 26px;
     line-height: 29.9px;
-    color: #1D3939;
+    color: var(--card-text);
   }
 
   &__username {
@@ -62,7 +63,7 @@
       content: '';
       flex: 1;
       height: 1px;
-      background-color: #E2E8F0;
+      background-color: var(--card-border);
     }
   }
 
@@ -75,14 +76,14 @@
   &__label{
     font-size: 14px;
     line-height: 19.6px;
-    color: #667C7C;
+    color: var(--card-muted);
   }
 
   &__value {
     font-weight: 700;
     font-size: 14px;
     line-height: 19.6px;
-    color: #1D3939;
+    color: var(--card-text);
 
     &--accent {
       color: var(--username-color);
@@ -92,7 +93,7 @@
       font-style: Italic;
       font-size: 13px;
       line-height: 18.2px;
-      color: #667C7C;
+      color: var(--card-muted);
     }
   }
 
@@ -108,9 +109,9 @@
     font-weight: 800;
     font-size: 12px;
     line-height: 16px;
-    background-color: #F4F7F5;
-    color: #1D3939;
-    border: 1px solid #E2E8F0;
+    background-color: var(--chip-bg);
+    color: var(--card-text);
+    border: 1px solid var(--card-border);
     border-radius: 3px;
     display: flex;
   }

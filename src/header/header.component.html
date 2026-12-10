@@ -18,12 +18,31 @@
     <div class="header__actions">
       @if (themeState$ | async; as themeState) {
         <div class="header__theme-switch">
-          <label for="color-mode-switch">Тёмный режим</label>
+          <fa-icon
+            class="header__theme-icon"
+            [class.header__theme-icon--active]="themeState.colorMode === 'light'"
+            [icon]="faSun"
+          />
 
           <p-toggleswitch
             inputId="color-mode-switch"
             [ngModel]="themeState.colorMode === 'dark'"
             (ngModelChange)="themeService.toggleColorMode()"
+          />
+
+          <fa-icon
+            class="header__theme-icon"
+            [class.header__theme-icon--active]="themeState.colorMode === 'dark'"
+            [icon]="faMoon"
+          />
+
+          <p-selectbutton
+            [options]="themeOptions"
+            [ngModel]="themeState.theme"
+            [allowEmpty]="false"
+            optionLabel="label"
+            optionValue="value"
+            (onChange)="onChangeTheme($event)"
           />
         </div>
       }
