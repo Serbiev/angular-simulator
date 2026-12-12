@@ -107,3 +107,19 @@
   background-color: var(--white-color);
   color: #1A3E3E;
 }
+
+.header__theme-switch {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.header__theme-icon {
+  opacity: 0.4;
+  transition: opacity 0.2s, color 0.2s;
+
+  &--active {
+    opacity: 1;
+    color: var(--p-primary-color);
+  }
+}

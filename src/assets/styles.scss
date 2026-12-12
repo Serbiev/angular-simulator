@@ -10,6 +10,7 @@
 
 html {
   scrollbar-gutter: stable;
+  background: var(--p-content-background);
 }
 
 :root {
@@ -18,6 +19,33 @@ html {
   --background-color: #F3F5F4;
   --white-color: #FDFDFD;
   --username-color: #D4A373;
+  --title-color: var(--primary-color);
+  --section-bg: var(--background-color);
+  --card-bg: var(--white-color);
+  --active-bg: #fbf5de;
+  --active-bg: #fbf5de;
+  --card-text: #1D3939;
+  --card-muted: #667C7C;
+  --card-border: #E2E8F0;
+  --chip-bg: #F4F7F5;
+}
+
+html[data-color-mode='dark'] {
+  color-scheme: dark;
+  --title-color: var(--p-text-color);
+  --section-bg: var(--p-surface-800);
+  --card-bg: color-mix(in srgb, var(--p-surface-800), white 6%);
+  --active-bg: rgba(242, 190, 34, 0.15);
+  --card-text: var(--p-text-color);
+  --card-muted: var(--p-text-muted-color);
+  --card-border: var(--p-content-border-color);
+  --chip-bg: var(--p-surface-800);
+}
+
+body {
+  background: var(--p-content-background);
+  color: var(--p-text-color);
+  transition: background 0.2s, color 0.2s;
 }
 
 .btn {
@@ -29,7 +57,7 @@ html {
   color: var(--white-color);
   cursor: pointer;
 
-   &:disabled {
+  &:disabled {
     opacity: 0.5;
     cursor: not-allowed;
   }
@@ -42,25 +70,25 @@ html {
   text-align: left;
   flex-direction: column;
   gap: 8px;
-  
+
   &__subtitle {
     font-size: 24px;
     line-height: 20px;
     color: var(--secondary-color);
   }
-  
+
   &__title {
     font-size: 32px;
     font-weight: 800;
     line-height: 120%;
-    color: var(--primary-color);
+    color: var(--title-color);
   }
-  
+
   &--center {
     margin: 0 auto;
     text-align: center;
   }
-  
+
   &--narrow {
     max-width: 380px;
   }

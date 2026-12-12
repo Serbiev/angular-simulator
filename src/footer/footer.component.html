@@ -74,10 +74,10 @@
           </a>
         </div>
         <div class="footer__company-socials">
-          <img src="/images/tg-icon.svg" alt="tg" width="32px" height="32px">
-          <img src="/images/vk-icon.svg" alt="vk" width="32px" height="32px">
-          <img src="/images/pinterest-icon.svg" alt="pinterest" width="32px" height="32px">
-          <img src="/images/skype-icon.svg" alt="skype" width="32px" height="32px">
+          <fa-icon class="footer__company-social-icon" [icon]="faTelegram" />
+          <fa-icon class="footer__company-social-icon" [icon]="faVk" />
+          <fa-icon class="footer__company-social-icon" [icon]="faPinterest" />
+          <fa-icon class="footer__company-social-icon" [icon]="faSkype" />
         </div>
       </div>
       <div class="footer__services">
@@ -88,11 +88,9 @@
               <a
                 class="footer__services-link"
                 [id]="'footer-service-link-' + footerLink.id"
-                [href]="footerLink.link">
-                <img
-                  src="/images/chevron-icon.svg"
-                  alt="" class="footer__services-arrow"
-                >
+                [href]="footerLink.link"
+              >
+                <fa-icon class="footer__services-arrow" [icon]="faChevronRight" />
                 {{ footerLink.text }}
               </a>
             </li>
@@ -107,11 +105,9 @@
               <a
                 class="footer__travel-link"
                 [id]="'footer-travel-link-' + travelLink.id"
-                [href]="travelLink.link">
-                <img
-                  src="/images/chevron-icon.svg"
-                  alt="" class="footer__services-arrow"
-                >
+                [href]="travelLink.link"
+              >
+                <fa-icon class="footer__travel-arrow" [icon]="faChevronRight" />
                 {{ travelLink.text }}
               </a>
             </li>

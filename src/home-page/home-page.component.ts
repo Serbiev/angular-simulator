@@ -7,10 +7,21 @@ import { IBlogPost } from '../interfaces/IBlogPost';
 import { IDestination } from '../interfaces/IDestination';
 import { MessageService } from '../services/message.service';
 import { StorageService } from '../services/storage.service';
+import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
+import {
+  IconDefinition,
+  faChevronDown,
+  faCalendar,
+  faCirclePlay,
+  faStar,
+  faPeopleGroup,
+  faShieldHalved,
+  faTag,
+} from '@fortawesome/free-solid-svg-icons';
 
 @Component({
   selector: 'app-home-page',
-  imports: [DecimalPipe, FormsModule],
+  imports: [DecimalPipe, FormsModule, FontAwesomeModule],
   templateUrl: './home-page.component.html',
   styleUrl: './home-page.component.scss',
 })
@@ -27,6 +38,11 @@ export class HomePageComponent {
   blogPostId: number | null = null;
   serviceProgramId: number | null = null;
 
+  faChevronDown: IconDefinition = faChevronDown;
+  faCalendar: IconDefinition = faCalendar;
+  faCirclePlay: IconDefinition = faCirclePlay;
+  faStar: IconDefinition = faStar;
+
   images: string[] = ['balloons', 'camera', 'burj', 'coast', 'canyon', 'flatlay'];
 
   programs: IProgram[] = [
@@ -34,19 +50,19 @@ export class HomePageComponent {
       id: 1,
       title: 'Опытный гид',
       description: 'Для современного мира базовый вектор развития предполагает независимые способы реализации соответствующих условий активизации.',
-      image: 'guide'
+      icon: faPeopleGroup
     },
     {
       id: 2,
       title: 'Безопасный поход',
       description: 'Для современного мира базовый вектор развития предполагает независимые способы реализации соответствующих условий активизации.',
-      image: 'safety'
+      icon: faShieldHalved
     },
     {
       id: 3,
       title: 'Лояльные цены',
       description: 'Для современного мира базовый вектор развития предполагает независимые способы реализации соответствующих условий активизации.',
-      image: 'prices'
+      icon: faTag
     }
   ];
 
