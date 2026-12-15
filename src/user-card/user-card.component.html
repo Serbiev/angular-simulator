@@ -13,7 +13,7 @@
 
       <div class="user-card__row">
         <span class="user-card__label">Телефон:</span>
-        <span class="user-card__value">{{ user.phone }}</span>
+        <span class="user-card__value">{{ user.phone | phone: 'compact'}}</span>
       </div>
 
       <div class="user-card__row">
