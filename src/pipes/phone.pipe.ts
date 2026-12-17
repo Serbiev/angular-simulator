@@ -8,7 +8,11 @@ type PhoneFormat = 'compact' | 'international' | 'national' | 'masked';
 export class PhonePipe implements PipeTransform {
 
   transform(phone: string, format: PhoneFormat): string {
-    const digits = phone.replace(/\D/g, '');
+    const parts = phone.split('x');
+    const digits = parts[0].replace(/\D/g, '');
+    if (digits.length < 10) {
+      return phone;
+    }
     return digits;
   }
 
