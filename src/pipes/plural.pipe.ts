@@ -16,13 +16,14 @@ export class PluralPipe implements PipeTransform {
 
     if(lastTwoDigits >= 11 && lastTwoDigits <= 14) {
       return forMany;
-    } else if(lastDigit === 1) {
-      return forOne;
-    } else if(lastDigit >= 2 && lastDigit <= 4) {
-      return forFew;
-    } else {
-      return forMany;
     }
+    if(lastDigit === 1) {
+      return forOne;
+    }
+    if(lastDigit >= 2 && lastDigit <= 4) {
+      return forFew;
+    }
+    return forMany;
   }
 
 }
