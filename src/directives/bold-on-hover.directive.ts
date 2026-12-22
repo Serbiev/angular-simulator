@@ -1,4 +1,4 @@
-import { Directive } from '@angular/core';
+import { Directive, HostBinding, HostListener } from '@angular/core';
 
 @Directive({
   selector: '[appBoldOnHover]',
@@ -6,5 +6,17 @@ import { Directive } from '@angular/core';
 export class BoldOnHoverDirective {
 
   constructor() { }
+
+  @HostBinding('style.font-weight') textBold: string = 'normal';
+
+  @HostListener('mouseenter')
+  onEnter() {
+    this.textBold = 'bold';
+  }
+
+  @HostListener('mouseleave')
+  onLeave() {
+    this.textBold = 'normal';
+  }
 
 }
