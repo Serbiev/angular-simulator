@@ -2,10 +2,11 @@ import { Component, EventEmitter, inject, Input, Output } from '@angular/core';
 import { IUser } from '../interfaces/IUser';
 import { UpperCasePipe } from '@angular/common';
 import { PhonePipe } from '../pipes/phone.pipe';
+import { BoldOnHoverDirective } from '../directives/bold-on-hover.directive';
 
 @Component({
   selector: 'app-user-card',
-  imports: [UpperCasePipe, PhonePipe],
+  imports: [UpperCasePipe, PhonePipe, BoldOnHoverDirective],
   templateUrl: './user-card.component.html',
   styleUrl: './user-card.component.scss',
 })

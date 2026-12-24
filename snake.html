@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Змейка в ночном саду</title>
+<style>
+  :root {
+    --night: #14231f; --bed: #1c312a; --bed2: #203830; --cream: #f6ead2;
+    --muted: #9db5a6; --leaf: #b9d96c; --fruit: #ff8a5c; --gold: #ffd166;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; min-height: 100dvh; padding: 16px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: var(--night); color: var(--cream);
+    font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+  }
+  .game { width: min(100%, 560px, calc(100vh - 190px)); min-width: 280px; }
+  h1 { margin: 0 0 12px; font: 700 28px Georgia, serif; }
+  .stats { display: flex; gap: 24px; align-items: flex-end; margin-bottom: 10px; }
+  .stats div { font-size: 13px; color: var(--muted); }
+  .stats b { display: block; font-size: 24px; line-height: 1.1; color: var(--cream); font-variant-numeric: tabular-nums; }
+  .stats .goal { flex: 1; text-align: right; }
+  .bar { height: 8px; margin-top: 8px; border-radius: 4px; background: var(--bed2); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--fruit); transition: width .25s; }
+  .field { position: relative; }
+  canvas { display: block; width: 100%; aspect-ratio: 1; border-radius: 14px; touch-action: none; }
+  .overlay {
+    position: absolute; inset: 0; border-radius: 14px; padding: 20px; text-align: center;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    background: rgba(20, 35, 31, .86);
+  }
+  .overlay[hidden] { display: none; }
+  .overlay h2 { margin: 0; font: 700 32px Georgia, serif; }
+  .overlay p { margin: 0; max-width: 34ch; line-height: 1.5; color: var(--muted); white-space: pre-line; }
+  button { font: inherit; cursor: pointer; border-radius: 10px; border: 0; }
+  button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  #start { margin-top: 6px; padding: 12px 28px; font-weight: 700; color: var(--night); background: var(--leaf); }
+  .tools { display: flex; gap: 10px; margin-top: 12px; }
+  .tools button { padding: 9px 16px; color: var(--cream); background: var(--bed2); }
+</style>
+</head>
+<body>
+<main class="game">
+  <h1>Змейка в ночном саду</h1>
+  <div class="stats">
+    <div>Счёт<b id="score">0</b></div>
+    <div>Рекорд<b id="best">0</b></div>
+    <div>Уровень<b id="level">1</b></div>
+    <div class="goal"><span id="goal"></span><div class="bar"><i id="bar"></i></div></div>
+  </div>
+  <div class="field">
+    <canvas id="board"></canvas>
+    <div class="overlay" id="overlay">
+      <h2 id="title"></h2><p id="text"></p><button id="start"></button>
+    </div>
+  </div>
+  <div class="tools">
+    <button id="pause">Пауза</button>
+    <button id="sound">Звук: вкл</button>
+  </div>
+</main>
+
+<script>
+// ---------- Настройки ----------
+const N = 20;              // размер поля в клетках
+const GOAL = 5;            // сколько фруктов нужно на уровень
+const START_DELAY = 165;   // пауза между шагами на 1 уровне, мс
+const MIN_DELAY = 70;
+const GOLD_STEPS = 45;     // сколько шагов живёт золотой фрукт
+
+// Прямая линия стен: x, y, длина, направление
+const row = (x, y, len) => Array.from({ length: len }, (_, i) => [x + i, y]);
+const col = (x, y, len) => Array.from({ length: len }, (_, i) => [x, y + i]);
+
+// Живые изгороди каждого уровня. Строка 10 слева свободна: там старт.
+const LEVELS = [
+  { name: 'Открытая поляна', walls: [] },
+  { name: 'Две грядки', walls: [...row(5, 5, 10), ...row(5, 15, 10)] },
+  { name: 'Четыре угла', walls: [
+    ...row(3, 3, 4), ...col(3, 4, 3), ...row(13, 3, 4), ...col(16, 4, 3),
+    ...row(3, 16, 4), ...col(3, 13, 3), ...row(13, 16, 4), ...col(16, 13, 3)] },
+  { name: 'Аллея', walls: [...col(5, 2, 6), ...col(5, 13, 5), ...col(10, 2, 6), ...col(10, 13, 5), ...col(15, 2, 6), ...col(15, 13, 5)] },
+  { name: 'Беседка', walls: [...row(6, 5, 3), ...row(11, 5, 3), ...row(6, 15, 3), ...row(11, 15, 3), ...col(14, 6, 3), ...col(14, 12, 3), ...col(5, 6, 3), ...col(5, 12, 3)] },
+  { name: 'Лабиринт', walls: [...row(2, 3, 7), ...row(11, 3, 7), ...row(4, 7, 5), ...row(11, 7, 5), ...row(4, 13, 5), ...row(11, 13, 5), ...row(2, 16, 7), ...row(11, 16, 7)] },
+];
+
+const DIRS = {
+  ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1],
+  ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0],
+};
+
+// ---------- Состояние ----------
+const $ = id => document.getElementById(id);
+const canvas = $('board'), ctx = canvas.getContext('2d');
+let mode = 'menu';         // menu | play | pause | next | over
+let level = 1, score = 0, eaten = 0, best = loadBest();
+let snake = [], oldTail, dir, turns = [], walls = [], wallSet = new Set();
+let fruit = null, gold = null, goldLeft = 0;
+let elapsed = 0, lastTime = 0, soundOn = true, audio = null;
+
+function loadBest() {
+  try { return Number(localStorage.getItem('snake-best')) || 0; } catch { return 0; }
+}
+function saveBest() {
+  if (score <= best) return;
+  best = score;
+  try { localStorage.setItem('snake-best', best); } catch { /* хранилище недоступно */ }
+}
+
+const key = (x, y) => x + ',' + y;
+const layout = () => LEVELS[(level - 1) % LEVELS.length];
+const delay = () => Math.max(MIN_DELAY, START_DELAY - (level - 1) * 13);
+const same = (a, b) => a && b && a[0] === b[0] && a[1] === b[1];
+
+// ---------- Логика ----------
+function newGame() { level = 1; score = 0; startLevel(); }
+
+function startLevel() {
+  snake = [[5, 10], [4, 10], [3, 10], [2, 10]];
+  oldTail = snake[3];
+  dir = [1, 0]; turns = []; eaten = 0; elapsed = 0;
+  walls = layout().walls;
+  wallSet = new Set(walls.map(w => key(...w)));
+  gold = null;
+  fruit = freeCell();
+  setMode('play');
+}
+
+function freeCell() {
+  const busy = new Set([...wallSet, ...snake.map(s => key(...s))]);
+  if (fruit) busy.add(key(...fruit));
+  if (gold) busy.add(key(...gold));
+  const free = [];
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!busy.has(key(x, y))) free.push([x, y]);
+  return free[Math.floor(Math.random() * free.length)];
+}
+
+function turn(d) {
+  if (mode !== 'play' || turns.length >= 2) return;
+  const last = turns.length ? turns[turns.length - 1] : dir;
+  if (d[0] === -last[0] && d[1] === -last[1] || same(d, last)) return;
+  turns.push(d);           // очередь не даёт развернуться в себя при быстрых нажатиях
+}
+
+function step() {
+  if (turns.length) dir = turns.shift();
+  const head = [snake[0][0] + dir[0], snake[0][1] + dir[1]];
+  const ateFruit = same(head, fruit), ateGold = same(head, gold);
+  const body = ateFruit ? snake : snake.slice(0, -1);   // хвост успевает уйти
+  const outside = head[0] < 0 || head[1] < 0 || head[0] >= N || head[1] >= N;
+  if (outside || wallSet.has(key(...head)) || body.some(s => same(s, head))) return gameOver();
+
+  oldTail = snake[snake.length - 1];
+  snake.unshift(head);
+  if (!ateFruit) snake.pop();
+
+  if (gold && --goldLeft <= 0) gold = null;
+  if (ateGold) { score += 50 * level; gold = null; beep(880, .18); }
+  if (ateFruit) {
+    score += 10 * level; eaten++; beep(520, .08);
+    if (eaten >= GOAL) { saveBest(); beep(660, .3); setMode('next'); return; }
+    fruit = freeCell();
+    if (eaten === 3) { gold = freeCell(); goldLeft = GOLD_STEPS; }
+  }
+  saveBest();
+  updateStats();
+}
+
+function gameOver() { beep(140, .35); saveBest(); setMode('over'); }
+
+// ---------- Интерфейс ----------
+function setMode(next) {
+  mode = next;
+  const screens = {
+    menu: ['Готовы ползти?', 'Собирайте фрукты и не врезайтесь в изгородь.\nСтрелки или WASD, на телефоне свайпы. Пробел ставит паузу.', 'Начать игру'],
+    pause: ['Пауза', 'Змейка отдыхает в траве.', 'Продолжить'],
+    next: [`Уровень ${level} пройден`, `Дальше: «${LEVELS[level % LEVELS.length].name}».\nЗмейка поползёт быстрее, а фрукты станут дороже.`, `На уровень ${level + 1}`],
+    over: ['Игра окончена', `Счёт: ${score}. Рекорд: ${best}.`, 'Сыграть ещё'],
+  };
+  const screen = screens[mode];
+  $('overlay').hidden = !screen;
+  if (screen) {
+    [$('title').textContent, $('text').textContent, $('start').textContent] = screen;
+    $('start').focus({ preventScroll: true });
+  } else if (document.activeElement) document.activeElement.blur();
+  $('pause').disabled = mode !== 'play' && mode !== 'pause';
+  updateStats();
+}
+
+function updateStats() {
+  $('score').textContent = score;
+  $('best').textContent = best;
+  $('level').textContent = level;
+  $('goal').textContent = `Фрукты: ${eaten} из ${GOAL}`;
+  $('bar').style.width = eaten / GOAL * 100 + '%';
+}
+
+function mainAction() {
+  if (mode === 'pause') setMode('play');
+  else if (mode === 'next') { level++; startLevel(); }
+  else if (mode !== 'play') newGame();
+}
+function togglePause() {
+  if (mode === 'play') setMode('pause');
+  else if (mode === 'pause') setMode('play');
+}
+
+function beep(freq, time) {
+  if (!soundOn) return;
+  try {
+    audio = audio || new AudioContext();
+    const osc = audio.createOscillator(), gain = audio.createGain();
+    osc.type = 'triangle'; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(.12, audio.currentTime);
+    gain.gain.exponentialRampToValueAtTime(.001, audio.currentTime + time);
+    osc.connect(gain).connect(audio.destination);
+    osc.start(); osc.stop(audio.currentTime + time);
+  } catch { /* без звука тоже можно играть */ }
+}
+
+$('start').onclick = mainAction;
+$('pause').onclick = togglePause;
+$('sound').onclick = e => {
+  soundOn = !soundOn;
+  e.target.textContent = 'Звук: ' + (soundOn ? 'вкл' : 'выкл');
+  e.target.blur();
+};
+addEventListener('keydown', e => {
+  if (DIRS[e.code]) { e.preventDefault(); turn(DIRS[e.code]); }
+  else if (e.code === 'Space' && (mode === 'play' || mode === 'pause')) { e.preventDefault(); if (!e.repeat) togglePause(); }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play') togglePause(); });
+
+let touch = null;
+canvas.addEventListener('pointerdown', e => { touch = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove', e => {
+  if (!touch) return;
+  const dx = e.clientX - touch[0], dy = e.clientY - touch[1];
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+  turn(Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy)]);
+  touch = [e.clientX, e.clientY];
+});
+for (const name of ['pointerup', 'pointercancel']) canvas.addEventListener(name, () => touch = null);
+
+// ---------- Рисование (1 единица = 1 клетка) ----------
+function circle(x, y, r, color) {
+  ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+}
+function drawFruit([x, y], color, time) {
+  const cx = x + .5, cy = y + .54, r = .34 + Math.sin(time / 260) * .025;
+  circle(cx, cy, r, color);
+  circle(cx - .12, cy - .12, .07, 'rgba(255,255,255,.6)');
+  ctx.fillStyle = '#b9d96c';
+  ctx.beginPath(); ctx.ellipse(cx + .13, cy - .37, .17, .08, -.5, 0, Math.PI * 2); ctx.fill();
+}
+function drawSnake(t) {
+  const mix = (a, b) => [a[0] + (b[0] - a[0]) * t + .5, a[1] + (b[1] - a[1]) * t + .5];
+  const mid = p => [p[0] + .5, p[1] + .5];
+  const head = mix(snake[1], snake[0]);
+  const pts = [head, ...snake.slice(1).map(mid), mix(oldTail, snake[snake.length - 1])];
+  const line = (width, color, dash) => {
+    ctx.lineWidth = width; ctx.strokeStyle = color; ctx.setLineDash(dash);
+    ctx.beginPath(); pts.forEach(p => ctx.lineTo(...p)); ctx.stroke(); ctx.setLineDash([]);
+  };
+  ctx.lineCap = ctx.lineJoin = 'round';
+  line(.74, '#b9d96c', []);
+  line(.2, '#5f8a3f', [.01, .5]);
+  circle(...head, .44, '#cdea84');
+  const [dx, dy] = dir;
+  for (const side of [-1, 1]) {
+    const ex = head[0] + dx * .12 - dy * .2 * side, ey = head[1] + dy * .12 + dx * .2 * side;
+    circle(ex, ey, .12, '#fffaf0');
+    circle(ex + dx * .04, ey + dy * .04, .06, '#14231f');
+  }
+}
+function draw(time) {
+  const size = Math.round(canvas.clientWidth * (devicePixelRatio || 1));
+  if (canvas.width !== size) canvas.width = canvas.height = size;
+  ctx.setTransform(size / N, 0, 0, size / N, 0, 0);
+  ctx.fillStyle = '#1c312a'; ctx.fillRect(0, 0, N, N);
+  ctx.fillStyle = '#203830';
+  for (let y = 0; y < N; y += 2) ctx.fillRect(0, y, N, 1);   // полосы грядок
+  for (const [x, y] of walls) {
+    circle(x + .5, y + .5, .5, '#4d7c5b');
+    circle(x + .33, y + .36, .2, '#6a9c72');
+    circle(x + .68, y + .62, .13, '#6a9c72');
+  }
+  if (!snake.length) return;
+  if (fruit) drawFruit(fruit, '#ff8a5c', time);
+  if (gold && (goldLeft > 12 || Math.floor(time / 130) % 2)) drawFruit(gold, '#ffd166', time);
+  drawSnake(Math.min(1, elapsed / delay()));
+}
+function frame(time) {
+  const dt = Math.min(100, time - lastTime);
+  lastTime = time;
+  if (mode === 'play') {
+    elapsed += dt;
+    while (mode === 'play' && elapsed >= delay()) { elapsed -= delay(); step(); }
+  }
+  draw(time);
+  requestAnimationFrame(frame);
+}
+
+setMode('menu');
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
