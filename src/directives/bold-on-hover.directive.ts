@@ -10,12 +10,12 @@ export class BoldOnHoverDirective {
   @HostBinding('style.font-weight') textBold: string = '';
 
   @HostListener('mouseenter')
-  onEnter() {
+  onEnter(): void {
     this.textBold = 'bold';
   }
 
   @HostListener('mouseleave')
-  onLeave() {
+  onLeave(): void {
     this.textBold = '';
   }
 
