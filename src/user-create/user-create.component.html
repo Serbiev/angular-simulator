@@ -9,6 +9,7 @@
     <input
       type="text"
       class="user-create-input"
+      appGradientBorder
       id="user-create-name"
       formControlName="name"
     />
@@ -25,6 +26,7 @@
       id="user-create-username"
       formControlName="username"
       class="user-create-input"
+      appGradientBorder
     />
   </div>
   <div class="user-create-field">
@@ -39,6 +41,7 @@
       id="user-create-email"
       formControlName="email"
       class="user-create-input"
+      appGradientBorder
     />
   </div>
   <div class="user-create-field">
@@ -53,6 +56,7 @@
       id="user-create-phone"
       formControlName="phone"
       class="user-create-input"
+      appGradientBorder
     />
   </div>
   <div class="user-create-field">
@@ -67,6 +71,7 @@
       id="user-create-website"
       formControlName="website"
       class="user-create-input"
+      appGradientBorder
     />
   </div>
   <div formGroupName="address" class="user-create-group">
@@ -83,6 +88,7 @@
         id="user-create-address-street"
         formControlName="street"
         class="user-create-input"
+        appGradientBorder
       />
     </div>
     <div class="user-create-field">
@@ -97,6 +103,7 @@
         id="user-create-address-suite"
         formControlName="suite"
         class="user-create-input"
+        appGradientBorder
       />
     </div>
     <div class="user-create-field">
@@ -111,6 +118,7 @@
         id="user-create-address-city"
         formControlName="city"
         class="user-create-input"
+        appGradientBorder
       />
     </div>
     <div class="user-create-field">
@@ -125,6 +133,7 @@
         id="user-create-address-zipcode"
         formControlName="zipcode"
         class="user-create-input"
+        appGradientBorder
       />
     </div>
     <div formGroupName="geo" class="user-create-group">
@@ -141,6 +150,7 @@
           id="user-create-address-geo-lat"
           formControlName="lat"
           class="user-create-input"
+          appGradientBorder
         />
       </div>
       <div class="user-create-field">
@@ -155,6 +165,7 @@
           id="user-create-address-geo-lng"
           formControlName="lng"
           class="user-create-input"
+          appGradientBorder
         />
       </div>
     </div>
@@ -173,6 +184,7 @@
         id="user-create-company-name"
         formControlName="name"
         class="user-create-input"
+        appGradientBorder
       />
     </div>
     <div class="user-create-field">
@@ -187,6 +199,7 @@
         id="user-create-company-catchPhrase"
         formControlName="catchPhrase"
         class="user-create-input"
+        appGradientBorder
       />
     </div>
     <div class="user-create-field">
@@ -201,6 +214,7 @@
         id="user-create-company-bs"
         formControlName="bs"
         class="user-create-input"
+        appGradientBorder
       />
     </div>
   </div>
@@ -209,6 +223,7 @@
     class="user-create-btn"
     id="user-create-btn"
     [disabled]="userForm.invalid"
+    appBoldOnHover
   >
     Создать пользователя
   </button>

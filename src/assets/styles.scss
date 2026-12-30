@@ -97,3 +97,30 @@ body {
 body:has(.loader) {
   overflow: hidden;
 }
+
+@property --gradient-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes gradient-rotate {
+  to {
+    --gradient-angle: 360deg;
+  }
+}
+
+.active-border {
+  --inner-size: calc(100% - 2 * var(--border-width));
+
+  border-color: transparent !important;
+  background:
+    linear-gradient(var(--inner-bg, var(--card-bg)) 0 0) center / var(--inner-size) var(--inner-size) no-repeat,
+    linear-gradient(var(--gradient-angle), var(--gradient-colors)) !important;
+  background-origin: border-box !important;
+  animation: gradient-rotate 3s linear infinite;
+}
+
+input.active-border {
+  --inner-bg: #fcfbfa;
+}
